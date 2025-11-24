@@ -8,9 +8,9 @@ import java.util.UUID;
 
 @Entity
 public final class UserAccountSession extends com.appusers.e.Entity implements Activity, Temporal {
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected UserAccountSession() {

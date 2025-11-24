@@ -9,13 +9,13 @@ import java.util.UUID;
 
 @Entity
 public final class HasAccountSession extends com.appusers.e.Entity implements Association, Temporal {
-    @ManyToOne
+    @ManyToOne(optional = false)
     private UserAccount account;
-    @ManyToOne
+    @ManyToOne(optional = false)
     private UserAccountSession session;
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected HasAccountSession() {

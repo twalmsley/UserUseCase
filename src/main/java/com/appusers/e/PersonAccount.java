@@ -9,13 +9,13 @@ import java.util.UUID;
 
 @Entity
 public final class PersonAccount extends com.appusers.e.Entity implements Association, Temporal {
-    @ManyToOne
+    @ManyToOne(optional = false)
     private RegisteredPerson owner;
-    @ManyToOne
+    @ManyToOne(optional = false)
     private UserAccount owns;
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected PersonAccount() {

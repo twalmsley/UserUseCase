@@ -8,9 +8,9 @@ import java.util.UUID;
 
 @Entity
 public final class RegisteredPerson extends com.appusers.e.Entity implements Person, Temporal {
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected RegisteredPerson() {

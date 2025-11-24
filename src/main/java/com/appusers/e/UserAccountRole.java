@@ -8,11 +8,11 @@ import java.util.UUID;
 
 @Entity
 public final class UserAccountRole extends com.appusers.e.Entity implements Sign, StringValued, Temporal {
-    @Column(name = "`value`")
+    @Column(name = "`value`", nullable = false)
     private String value;
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected UserAccountRole() {

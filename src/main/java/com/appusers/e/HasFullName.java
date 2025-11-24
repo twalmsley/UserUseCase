@@ -9,13 +9,13 @@ import java.util.UUID;
 
 @Entity
 public final class HasFullName extends com.appusers.e.Entity implements Association, Temporal {
-    @ManyToOne
+    @ManyToOne(optional = false)
     private PersonFullName name;
-    @ManyToOne
+    @ManyToOne(optional = false)
     private RegisteredPerson person;
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected HasFullName() {

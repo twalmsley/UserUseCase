@@ -8,9 +8,9 @@ import java.util.UUID;
 
 @Entity
 public final class UserAccount extends com.appusers.e.Entity implements SociallyConstructedObject, Temporal {
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected UserAccount() {

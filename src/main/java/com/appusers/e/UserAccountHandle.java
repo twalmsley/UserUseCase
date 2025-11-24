@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Entity
 public final class UserAccountHandle extends com.appusers.e.Entity implements Sign, StringValued {
-    @Column(name = "`value`")
+    @Column(name = "`value`", nullable = false)
     private String value;
 
     protected UserAccountHandle() {

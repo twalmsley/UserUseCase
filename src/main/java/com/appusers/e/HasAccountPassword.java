@@ -10,13 +10,13 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public final class HasAccountPassword extends com.appusers.e.Entity implements Association, Temporal {
-    @ManyToOne
+    @ManyToOne(optional = false)
     private UserAccount account;
-    @ManyToOne
+    @ManyToOne(optional = false)
     private UserAccountPassword password;
-    @Column
+    @Column(nullable = false)
     private Instant beginning;
-    @Column
+    @Column(nullable = false)
     private Instant ending;
 
     protected HasAccountPassword() {
