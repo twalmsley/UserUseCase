@@ -3,10 +3,10 @@ package com.appusers.e;
 import com.appusers.h.Sign;
 import java.util.UUID;
 
-public class PersonFullName extends Entity implements Sign, StringValued {
+public final class PersonFullName extends Entity implements Sign, StringValued {
     private final String value;
 
-    public PersonFullName(UUID uuid, String value) {
+    public PersonFullName(final UUID uuid, final String value) {
         super(uuid);
         this.value = value;
     }

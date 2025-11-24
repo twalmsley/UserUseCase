@@ -4,13 +4,13 @@ import com.appusers.h.Association;
 import java.time.Instant;
 import java.util.UUID;
 
-public class HasFullName extends Entity implements Association, Temporal {
+public final class HasFullName extends Entity implements Association, Temporal {
     private final PersonFullName name;
     private final RegisteredPerson person;
     private final Instant beginning;
     private final Instant ending;
 
-    public HasFullName(UUID uuid, PersonFullName name, RegisteredPerson person, Instant beginning, Instant ending) {
+    public HasFullName(final UUID uuid, final PersonFullName name, final RegisteredPerson person, final Instant beginning, final Instant ending) {
         super(uuid);
         this.name = name;
         this.person = person;

@@ -3,10 +3,10 @@ package com.appusers.e;
 import com.appusers.h.Sign;
 import java.util.UUID;
 
-public class UserAccountHandle extends Entity implements Sign, StringValued {
+public final class UserAccountHandle extends Entity implements Sign, StringValued {
     private final String value;
 
-    public UserAccountHandle(UUID uuid, String value) {
+    public UserAccountHandle(final UUID uuid, final String value) {
         super(uuid);
         this.value = value;
     }

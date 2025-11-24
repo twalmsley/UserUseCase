@@ -4,12 +4,12 @@ import com.appusers.h.Sign;
 import java.time.Instant;
 import java.util.UUID;
 
-public class UserAccountPassword extends Entity implements Sign, StringValued, Temporal {
+public final class UserAccountPassword extends Entity implements Sign, StringValued, Temporal {
     private final String value;
     private final Instant beginning;
     private final Instant ending;
 
-    public UserAccountPassword(UUID uuid, String value, Instant beginning, Instant ending) {
+    public UserAccountPassword(final UUID uuid, final String value, final Instant beginning, final Instant ending) {
         super(uuid);
         this.value = value;
         this.beginning = beginning;

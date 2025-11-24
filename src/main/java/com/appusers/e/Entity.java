@@ -1,7 +1,8 @@
 package com.appusers.e;
 
-import com.appusers.h.HQDMObject;
 import java.util.UUID;
+
+import com.appusers.h.HQDMObject;
 
 /**
  * Represents the universal morphism 'uuid' for all e in E.
@@ -10,7 +11,7 @@ import java.util.UUID;
 public abstract class Entity implements HQDMObject {
     private final UUID uuid;
 
-    public Entity(UUID uuid) {
+    public Entity(final UUID uuid) {
         this.uuid = uuid;
     }
 

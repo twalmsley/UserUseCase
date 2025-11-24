@@ -4,13 +4,13 @@ import com.appusers.h.Association;
 import java.time.Instant;
 import java.util.UUID;
 
-public class PersonAccount extends Entity implements Association, Temporal {
+public final class PersonAccount extends Entity implements Association, Temporal {
     private final RegisteredPerson owner;
     private final UserAccount owns;
     private final Instant beginning;
     private final Instant ending;
 
-    public PersonAccount(UUID uuid, RegisteredPerson owner, UserAccount owns, Instant beginning, Instant ending) {
+    public PersonAccount(final UUID uuid, final RegisteredPerson owner, final UserAccount owns, final Instant beginning, final Instant ending) {
         super(uuid);
         this.owner = owner;
         this.owns = owns;
