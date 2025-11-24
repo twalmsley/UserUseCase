@@ -3,13 +3,20 @@ package com.appusers.e;
 import java.util.UUID;
 
 import com.appusers.h.HQDMObject;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 
 /**
  * Represents the universal morphism 'uuid' for all e in E.
  * Also satisfies the morphism 'super' via superType().
  */
+@MappedSuperclass
 public abstract class Entity implements HQDMObject {
-    private final UUID uuid;
+    @Id
+    private UUID uuid;
+
+    protected Entity() {
+    }
 
     public Entity(final UUID uuid) {
         this.uuid = uuid;

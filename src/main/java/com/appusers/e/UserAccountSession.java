@@ -1,12 +1,20 @@
 package com.appusers.e;
 
 import com.appusers.h.Activity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class UserAccountSession extends Entity implements Activity, Temporal {
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class UserAccountSession extends com.appusers.e.Entity implements Activity, Temporal {
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected UserAccountSession() {
+    }
 
     public UserAccountSession(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);

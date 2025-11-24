@@ -4,12 +4,23 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.appusers.h.Association;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
 
-public final class HasAccountHandle extends Entity implements Association, Temporal {
-    private final UserAccountHandle handle;
-    private final UserAccount account;
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class HasAccountHandle extends com.appusers.e.Entity implements Association, Temporal {
+    @ManyToOne
+    private UserAccountHandle handle;
+    @ManyToOne
+    private UserAccount account;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected HasAccountHandle() {
+    }
 
     public HasAccountHandle(final UUID uuid, final UserAccountHandle handle, final UserAccount account, final Instant beginning, final Instant ending) {
         super(uuid);

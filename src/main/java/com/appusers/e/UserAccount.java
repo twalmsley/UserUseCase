@@ -1,12 +1,20 @@
 package com.appusers.e;
 
 import com.appusers.h.SociallyConstructedObject;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class UserAccount extends Entity implements SociallyConstructedObject, Temporal {
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class UserAccount extends com.appusers.e.Entity implements SociallyConstructedObject, Temporal {
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected UserAccount() {
+    }
 
     public UserAccount(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);

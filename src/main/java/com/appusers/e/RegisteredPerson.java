@@ -1,12 +1,20 @@
 package com.appusers.e;
 
 import com.appusers.h.Person;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class RegisteredPerson extends Entity implements Person, Temporal {
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class RegisteredPerson extends com.appusers.e.Entity implements Person, Temporal {
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected RegisteredPerson() {
+    }
 
     public RegisteredPerson(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);

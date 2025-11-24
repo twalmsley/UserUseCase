@@ -1,14 +1,25 @@
 package com.appusers.e;
 
 import com.appusers.h.Association;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class PersonAccount extends Entity implements Association, Temporal {
-    private final RegisteredPerson owner;
-    private final UserAccount owns;
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class PersonAccount extends com.appusers.e.Entity implements Association, Temporal {
+    @ManyToOne
+    private RegisteredPerson owner;
+    @ManyToOne
+    private UserAccount owns;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected PersonAccount() {
+    }
 
     public PersonAccount(final UUID uuid, final RegisteredPerson owner, final UserAccount owns, final Instant beginning, final Instant ending) {
         super(uuid);

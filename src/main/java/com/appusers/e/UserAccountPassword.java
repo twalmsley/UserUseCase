@@ -1,13 +1,22 @@
 package com.appusers.e;
 
 import com.appusers.h.Sign;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class UserAccountPassword extends Entity implements Sign, StringValued, Temporal {
-    private final String value;
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class UserAccountPassword extends com.appusers.e.Entity implements Sign, StringValued, Temporal {
+    @Column
+    private String value;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected UserAccountPassword() {
+    }
 
     public UserAccountPassword(final UUID uuid, final String value, final Instant beginning, final Instant ending) {
         super(uuid);

@@ -1,14 +1,25 @@
 package com.appusers.e;
 
 import com.appusers.h.Association;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class HasFullName extends Entity implements Association, Temporal {
-    private final PersonFullName name;
-    private final RegisteredPerson person;
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class HasFullName extends com.appusers.e.Entity implements Association, Temporal {
+    @ManyToOne
+    private PersonFullName name;
+    @ManyToOne
+    private RegisteredPerson person;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected HasFullName() {
+    }
 
     public HasFullName(final UUID uuid, final PersonFullName name, final RegisteredPerson person, final Instant beginning, final Instant ending) {
         super(uuid);

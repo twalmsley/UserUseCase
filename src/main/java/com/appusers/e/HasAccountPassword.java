@@ -1,14 +1,25 @@
 package com.appusers.e;
 
 import com.appusers.h.Association;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
 import java.time.Instant;
 import java.util.UUID;
 
-public final class HasAccountPassword extends Entity implements Association, Temporal {
-    private final UserAccount account;
-    private final UserAccountPassword password;
-    private final Instant beginning;
-    private final Instant ending;
+@Entity
+public final class HasAccountPassword extends com.appusers.e.Entity implements Association, Temporal {
+    @ManyToOne
+    private UserAccount account;
+    @ManyToOne
+    private UserAccountPassword password;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected HasAccountPassword() {
+    }
 
     public HasAccountPassword(final UUID uuid, final UserAccount account, final UserAccountPassword password, final Instant beginning, final Instant ending) {
         super(uuid);
