@@ -35,7 +35,7 @@ public class UserService {
     // Use Case 1: Create Initial Admin User
     public UserAccount createInitialAdminUser(String fullName, LocalDate dob, String handle, String password) {
         validateAge(dob);
-        validateHandleUnique(handle);
+        validateHandle(handle);
         validatePasswordSecure(password);
 
         Instant now = Instant.now();
@@ -92,9 +92,9 @@ public class UserService {
     // Use Case 2: Register New User
     public UserAccount registerNewUser(UserAccount adminAccount, String fullName, LocalDate dob, String handle, String password) {
         verifyIsAdmin(adminAccount);
-        validateFullNameUnique(fullName);
+        validateFullName(fullName);
         validateAge(dob);
-        validateHandleUnique(handle);
+        validateHandle(handle);
         validatePasswordSecure(password);
 
         Instant now = Instant.now();
@@ -149,7 +149,7 @@ public class UserService {
     // Use Case 3: Change PersonFullName
     public void changePersonFullName(UserAccount adminAccount, RegisteredPerson person, String newName) {
         verifyIsAdmin(adminAccount);
-        validateFullNameUnique(newName);
+        validateFullName(newName);
 
         Instant now = Instant.now();
 
@@ -195,7 +195,7 @@ public class UserService {
     // Use Case 4: Change Account Handle
     public void changeAccountHandle(UserAccount adminAccount, UserAccount targetAccount, String newHandle) {
         verifyIsAdmin(adminAccount);
-        validateHandleUnique(newHandle);
+        validateHandle(newHandle);
 
         Instant now = Instant.now();
 
@@ -348,7 +348,10 @@ public class UserService {
         }
     }
 
-    private void validateHandleUnique(String handle) {
+    private void validateHandle(String handle) {
+        if (handle == null || handle.length() < 6) {
+            throw new IllegalArgumentException("Account handle must be at least 6 characters");
+        }
         Long count = em.createQuery(
             "SELECT COUNT(h) FROM UserAccountHandle h WHERE h.value = :handle", Long.class)
             .setParameter("handle", handle)
@@ -358,7 +361,10 @@ public class UserService {
         }
     }
 
-    private void validateFullNameUnique(String fullName) {
+    private void validateFullName(String fullName) {
+        if (fullName == null || fullName.length() < 5) {
+            throw new IllegalArgumentException("Person full name must be at least 5 characters");
+        }
         Long count = em.createQuery(
             "SELECT COUNT(h) FROM PersonFullName h WHERE h.value = :name", Long.class)
             .setParameter("name", fullName)

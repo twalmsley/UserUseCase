@@ -43,7 +43,7 @@ class UserServiceTest {
     @Test
     void testCreateInitialAdminUser() {
         UserAccount admin = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         assertNotNull(admin);
 
@@ -56,7 +56,7 @@ class UserServiceTest {
 
         // Verify handle
         Long handleCount = em.createQuery(
-            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'admin'", Long.class)
+            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'admin_handle'", Long.class)
             .setParameter("account", admin)
             .getSingleResult();
         assertEquals(1, handleCount);
@@ -65,7 +65,7 @@ class UserServiceTest {
     @Test
     void testRegisterNewUser() {
         UserAccount admin = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         UserAccount newUser = userService.registerNewUser(
             admin, "New User", LocalDate.of(2000, 1, 1), "newuser", "newpass123");
@@ -83,24 +83,24 @@ class UserServiceTest {
     @Test
     void testRegisterNewUserNotAdmin() {
         UserAccount admin = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         UserAccount user1 = userService.registerNewUser(
-            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            admin, "User One", LocalDate.of(2000, 1, 1), "user_one", "pass1234");
 
         assertThrows(SecurityException.class, () -> {
             userService.registerNewUser(
-                user1, "User Two", LocalDate.of(2001, 1, 1), "user2", "pass1234");
+                user1, "User Two", LocalDate.of(2001, 1, 1), "user_two", "pass1234");
         });
     }
 
     @Test
     void testChangePersonFullName() {
         UserAccount admin = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         UserAccount user1 = userService.registerNewUser(
-            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            admin, "User One", LocalDate.of(2000, 1, 1), "user_one", "pass1234");
 
         // Find the person associated with user1
         RegisteredPerson person = em.createQuery(
@@ -130,16 +130,16 @@ class UserServiceTest {
     @Test
     void testChangeAccountHandle() {
         UserAccount admin = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         UserAccount user1 = userService.registerNewUser(
-            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            admin, "User One", LocalDate.of(2000, 1, 1), "user_one", "pass1234");
 
         userService.changeAccountHandle(admin, user1, "user1_new");
 
         // Verify old handle ended
         Long oldHandleCount = em.createQuery(
-            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'user1' AND h.ending < :farFuture", Long.class)
+            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'user_one' AND h.ending < :farFuture", Long.class)
             .setParameter("account", user1)
             .setParameter("farFuture", Temporal.FAR_FUTURE)
             .getSingleResult();
@@ -157,10 +157,10 @@ class UserServiceTest {
     @Test
     void testChangeAccountPasswordAndLogout() {
         UserAccount user = userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
         // Login
-        UserAccountSession session = userService.login("admin", "securepass");
+        UserAccountSession session = userService.login("admin_handle", "securepass");
         assertNotNull(session);
         assertEquals(Temporal.FAR_FUTURE, session.ending());
 
@@ -173,28 +173,98 @@ class UserServiceTest {
 
         // Verify login with old password fails
         assertThrows(IllegalArgumentException.class, () -> {
-            userService.login("admin", "securepass");
+            userService.login("admin_handle", "securepass");
         });
 
         // Verify login with new password works
-        UserAccountSession newSession = userService.login("admin", "newsecurepass");
+        UserAccountSession newSession = userService.login("admin_handle", "newsecurepass");
         assertNotNull(newSession);
     }
 
     @Test
     void testLogin() {
         userService.createInitialAdminUser(
-            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
 
-        UserAccountSession session = userService.login("admin", "securepass");
+        UserAccountSession session = userService.login("admin_handle", "securepass");
         assertNotNull(session);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            userService.login("admin", "wrongpass");
+            userService.login("admin_handle", "wrongpass");
         });
 
         assertThrows(IllegalArgumentException.class, () -> {
             userService.login("wronguser", "securepass");
+        });
+    }
+
+    @Test
+    void testCreateAdminUserShortHandle() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.createInitialAdminUser(
+                "Admin User", LocalDate.of(1990, 1, 1), "short", "securepass");
+        });
+    }
+
+    @Test
+    void testCreateAdminUserShortName() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.createInitialAdminUser(
+                "Name", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
+        });
+    }
+
+    @Test
+    void testRegisterUserShortHandle() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.registerNewUser(
+                admin, "New User", LocalDate.of(2000, 1, 1), "short", "newpass123");
+        });
+    }
+
+    @Test
+    void testRegisterUserShortName() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.registerNewUser(
+                admin, "Name", LocalDate.of(2000, 1, 1), "newuser_handle", "newpass123");
+        });
+    }
+
+    @Test
+    void testChangeAccountHandleShort() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
+
+        UserAccount user1 = userService.registerNewUser(
+            admin, "User One", LocalDate.of(2000, 1, 1), "user_one", "pass1234");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.changeAccountHandle(admin, user1, "short");
+        });
+    }
+
+    @Test
+    void testChangePersonFullNameShort() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin_handle", "securepass");
+
+        UserAccount user1 = userService.registerNewUser(
+            admin, "User One", LocalDate.of(2000, 1, 1), "user_one", "pass1234");
+
+        // Find the person associated with user1
+        RegisteredPerson person = em.createQuery(
+            "SELECT p.owner FROM PersonAccount p WHERE p.owns = :account", RegisteredPerson.class)
+            .setParameter("account", user1)
+            .getSingleResult();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.changePersonFullName(admin, person, "Name");
         });
     }
 }
