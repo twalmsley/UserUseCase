@@ -1,0 +1,40 @@
+package com.appusers.e;
+
+import com.appusers.h.Sign;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+public final class UserAccountRole extends com.appusers.e.Entity implements Sign, StringValued, Temporal {
+    @Column(name = "`value`")
+    private String value;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected UserAccountRole() {
+    }
+
+    public UserAccountRole(final UUID uuid, final String value, final Instant beginning, final Instant ending) {
+        super(uuid);
+        this.value = value;
+        this.beginning = beginning;
+        this.ending = ending;
+    }
+
+    @Override
+    public Sign superType() { return this; }
+
+    @Override
+    public String value() { return value; }
+
+    @Override
+    public Instant beginning() { return beginning; }
+
+    @Override
+    public Instant ending() { return ending; }
+}
+

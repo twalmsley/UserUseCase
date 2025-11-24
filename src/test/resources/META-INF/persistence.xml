@@ -16,6 +16,9 @@
         <class>com.appusers.e.UserAccountPassword</class>
         <class>com.appusers.e.HasAccountPassword</class>
         <class>com.appusers.e.UserAccountSession</class>
+        <class>com.appusers.e.HasAccountSession</class>
+        <class>com.appusers.e.UserAccountRole</class>
+        <class>com.appusers.e.HasAccountRole</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>

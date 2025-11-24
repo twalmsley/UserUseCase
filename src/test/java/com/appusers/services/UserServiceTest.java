@@ -1,0 +1,191 @@
+package com.appusers.services;
+
+import com.appusers.e.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class UserServiceTest {
+
+    private EntityManagerFactory emf;
+    private EntityManager em;
+    private UserService userService;
+
+    @BeforeEach
+    void setUp() {
+        emf = Persistence.createEntityManagerFactory("test-pu");
+        em = emf.createEntityManager();
+        userService = new UserService(em);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (em.getTransaction().isActive()) {
+            em.getTransaction().rollback();
+        }
+        em.close();
+        emf.close();
+    }
+
+    @Test
+    void testCreateInitialAdminUser() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+
+        assertNotNull(admin);
+        
+        // Verify role
+        Long roleCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasAccountRole h WHERE h.account = :account AND h.role.value = 'ADMIN'", Long.class)
+            .setParameter("account", admin)
+            .getSingleResult();
+        assertEquals(1, roleCount);
+        
+        // Verify handle
+        Long handleCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'admin'", Long.class)
+            .setParameter("account", admin)
+            .getSingleResult();
+        assertEquals(1, handleCount);
+    }
+    
+    @Test
+    void testRegisterNewUser() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        UserAccount newUser = userService.registerNewUser(
+            admin, "New User", LocalDate.of(2000, 1, 1), "newuser", "newpass123");
+            
+        assertNotNull(newUser);
+        
+        // Verify role is USER
+        Long roleCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasAccountRole h WHERE h.account = :account AND h.role.value = 'USER'", Long.class)
+            .setParameter("account", newUser)
+            .getSingleResult();
+        assertEquals(1, roleCount);
+    }
+    
+    @Test
+    void testRegisterNewUserNotAdmin() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        UserAccount user1 = userService.registerNewUser(
+            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            
+        assertThrows(SecurityException.class, () -> {
+            userService.registerNewUser(
+                user1, "User Two", LocalDate.of(2001, 1, 1), "user2", "pass1234");
+        });
+    }
+
+    @Test
+    void testChangePersonFullName() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        UserAccount user1 = userService.registerNewUser(
+            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            
+        // Find the person associated with user1
+        RegisteredPerson person = em.createQuery(
+            "SELECT p.owner FROM PersonAccount p WHERE p.owns = :account", RegisteredPerson.class)
+            .setParameter("account", user1)
+            .getSingleResult();
+            
+        userService.changePersonFullName(admin, person, "User One Updated");
+        
+        // Verify old name ended
+        Long oldNameCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasFullName h WHERE h.person = :person AND h.name.value = 'User One' AND h.ending IS NOT NULL", Long.class)
+            .setParameter("person", person)
+            .getSingleResult();
+        assertEquals(1, oldNameCount);
+        
+        // Verify new name active
+        Long newNameCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasFullName h WHERE h.person = :person AND h.name.value = 'User One Updated' AND h.ending IS NULL", Long.class)
+            .setParameter("person", person)
+            .getSingleResult();
+        assertEquals(1, newNameCount);
+    }
+    
+    @Test
+    void testChangeAccountHandle() {
+        UserAccount admin = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        UserAccount user1 = userService.registerNewUser(
+            admin, "User One", LocalDate.of(2000, 1, 1), "user1", "pass1234");
+            
+        userService.changeAccountHandle(admin, user1, "user1_new");
+        
+        // Verify old handle ended
+        Long oldHandleCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'user1' AND h.ending IS NOT NULL", Long.class)
+            .setParameter("account", user1)
+            .getSingleResult();
+        assertEquals(1, oldHandleCount);
+        
+        // Verify new handle active
+        Long newHandleCount = em.createQuery(
+            "SELECT COUNT(h) FROM HasAccountHandle h WHERE h.account = :account AND h.handle.value = 'user1_new' AND h.ending IS NULL", Long.class)
+            .setParameter("account", user1)
+            .getSingleResult();
+        assertEquals(1, newHandleCount);
+    }
+    
+    @Test
+    void testChangeAccountPasswordAndLogout() {
+        UserAccount user = userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        // Login
+        UserAccountSession session = userService.login("admin", "securepass");
+        assertNotNull(session);
+        assertNull(session.ending());
+        
+        // Change password
+        userService.changeAccountPassword(user, "newsecurepass");
+        
+        // Verify session ended
+        em.refresh(session); // Refresh from DB to get updates
+        assertNotNull(session.ending());
+        
+        // Verify login with old password fails
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.login("admin", "securepass");
+        });
+        
+        // Verify login with new password works
+        UserAccountSession newSession = userService.login("admin", "newsecurepass");
+        assertNotNull(newSession);
+    }
+    
+    @Test
+    void testLogin() {
+        userService.createInitialAdminUser(
+            "Admin User", LocalDate.of(1990, 1, 1), "admin", "securepass");
+            
+        UserAccountSession session = userService.login("admin", "securepass");
+        assertNotNull(session);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.login("admin", "wrongpass");
+        });
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+            userService.login("wronguser", "securepass");
+        });
+    }
+}
+

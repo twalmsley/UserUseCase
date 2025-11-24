@@ -1,0 +1,55 @@
+package com.appusers.e;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import com.appusers.h.Association;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public final class HasAccountRole extends com.appusers.e.Entity implements Association, Temporal {
+    @ManyToOne
+    private UserAccount account;
+    @ManyToOne
+    private UserAccountRole role;
+    @Column
+    private Instant beginning;
+    @Column
+    private Instant ending;
+
+    protected HasAccountRole() {
+    }
+
+    public HasAccountRole(final UUID uuid, final UserAccount account, final UserAccountRole role, final Instant beginning, final Instant ending) {
+        super(uuid);
+        this.account = account;
+        this.role = role;
+        this.beginning = beginning;
+        this.ending = ending;
+    }
+
+    @Override
+    public Association superType() {
+        return this;
+    }
+
+    public UserAccount account() {
+        return account;
+    }
+
+    public UserAccountRole role() {
+        return role;
+    }
+
+    @Override
+    public Instant beginning() {
+        return beginning;
+    }
+
+    @Override
+    public Instant ending() {
+        return ending;
+    }
+}
