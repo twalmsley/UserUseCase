@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Entity
 public final class UserAccountPassword extends com.appusers.e.Entity implements Sign, StringValued, Temporal {
-    @Column
+    @Column(name = "`value`")
     private String value;
     @Column
     private Instant beginning;

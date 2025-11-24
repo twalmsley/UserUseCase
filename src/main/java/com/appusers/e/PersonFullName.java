@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Entity
 public final class PersonFullName extends com.appusers.e.Entity implements Sign, StringValued {
-    @Column
+    @Column(name = "`value`")
     private String value;
 
     protected PersonFullName() {
