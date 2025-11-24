@@ -27,7 +27,7 @@ public final class HasAccountRole extends com.appusers.e.Entity implements Assoc
         this.account = account;
         this.role = role;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

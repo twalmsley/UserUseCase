@@ -1,11 +1,12 @@
 package com.appusers.e;
 
+import java.time.Instant;
+import java.util.UUID;
+
 import com.appusers.h.Association;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
-import java.time.Instant;
-import java.util.UUID;
 
 @Entity
 public final class HasAccountPassword extends com.appusers.e.Entity implements Association, Temporal {
@@ -26,18 +27,29 @@ public final class HasAccountPassword extends com.appusers.e.Entity implements A
         this.account = account;
         this.password = password;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override
-    public Association superType() { return this; }
+    public Association superType() {
+        return this;
+    }
 
-    public UserAccount account() { return account; }
-    public UserAccountPassword password() { return password; }
+    public UserAccount account() {
+        return account;
+    }
+
+    public UserAccountPassword password() {
+        return password;
+    }
 
     @Override
-    public Instant beginning() { return beginning; }
+    public Instant beginning() {
+        return beginning;
+    }
 
     @Override
-    public Instant ending() { return ending; }
+    public Instant ending() {
+        return ending;
+    }
 }

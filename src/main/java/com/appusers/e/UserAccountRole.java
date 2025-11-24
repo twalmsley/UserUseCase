@@ -22,7 +22,7 @@ public final class UserAccountRole extends com.appusers.e.Entity implements Sign
         super(uuid);
         this.value = value;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

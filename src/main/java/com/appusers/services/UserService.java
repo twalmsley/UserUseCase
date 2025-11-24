@@ -15,6 +15,7 @@ import com.appusers.e.HasFullName;
 import com.appusers.e.PersonAccount;
 import com.appusers.e.PersonFullName;
 import com.appusers.e.RegisteredPerson;
+import com.appusers.e.Temporal;
 import com.appusers.e.UserAccount;
 import com.appusers.e.UserAccountHandle;
 import com.appusers.e.UserAccountPassword;
@@ -156,8 +157,9 @@ public class UserService {
         try {
             // Deprecate old name
             TypedQuery<HasFullName> query = em.createQuery(
-                "SELECT h FROM HasFullName h WHERE h.person = :person AND h.ending IS NULL", HasFullName.class);
+                "SELECT h FROM HasFullName h WHERE h.person = :person AND h.ending >= :farFuture", HasFullName.class);
             query.setParameter("person", person);
+            query.setParameter("farFuture", Temporal.FAR_FUTURE);
             List<HasFullName> oldNames = query.getResultList();
 
             for (HasFullName h : oldNames) {
@@ -184,8 +186,9 @@ public class UserService {
 
     public List<RegisteredPerson> findPersons(String searchTerm) {
         return em.createQuery(
-            "SELECT h.person FROM HasFullName h WHERE h.name.value LIKE :term AND h.ending IS NULL", RegisteredPerson.class)
+            "SELECT h.person FROM HasFullName h WHERE h.name.value LIKE :term AND h.ending >= :farFuture", RegisteredPerson.class)
             .setParameter("term", "%" + searchTerm + "%")
+            .setParameter("farFuture", Temporal.FAR_FUTURE)
             .getResultList();
     }
 
@@ -200,8 +203,9 @@ public class UserService {
         try {
             // Deprecate old
             TypedQuery<HasAccountHandle> query = em.createQuery(
-                "SELECT h FROM HasAccountHandle h WHERE h.account = :account AND h.ending IS NULL", HasAccountHandle.class);
+                "SELECT h FROM HasAccountHandle h WHERE h.account = :account AND h.ending >= :farFuture", HasAccountHandle.class);
             query.setParameter("account", targetAccount);
+            query.setParameter("farFuture", Temporal.FAR_FUTURE);
             List<HasAccountHandle> oldHandles = query.getResultList();
 
             for (HasAccountHandle h : oldHandles) {
@@ -228,8 +232,9 @@ public class UserService {
 
     public List<UserAccount> findUserAccounts(String searchTerm) {
         return em.createQuery(
-            "SELECT h.account FROM HasAccountHandle h WHERE h.handle.value LIKE :term AND h.ending IS NULL", UserAccount.class)
+            "SELECT h.account FROM HasAccountHandle h WHERE h.handle.value LIKE :term AND h.ending >= :farFuture", UserAccount.class)
             .setParameter("term", "%" + searchTerm + "%")
+            .setParameter("farFuture", Temporal.FAR_FUTURE)
             .getResultList();
     }
 
@@ -243,8 +248,9 @@ public class UserService {
         try {
             // Deprecate old
             TypedQuery<HasAccountPassword> query = em.createQuery(
-                "SELECT h FROM HasAccountPassword h WHERE h.account = :account AND h.ending IS NULL", HasAccountPassword.class);
+                "SELECT h FROM HasAccountPassword h WHERE h.account = :account AND h.ending >= :farFuture", HasAccountPassword.class);
             query.setParameter("account", userAccount);
+            query.setParameter("farFuture", Temporal.FAR_FUTURE);
             List<HasAccountPassword> oldPwds = query.getResultList();
 
             for (HasAccountPassword h : oldPwds) {
@@ -256,8 +262,9 @@ public class UserService {
 
             // Log user out (close sessions)
             TypedQuery<HasAccountSession> sessionQuery = em.createQuery(
-                "SELECT h FROM HasAccountSession h WHERE h.account = :account AND h.ending IS NULL", HasAccountSession.class);
+                "SELECT h FROM HasAccountSession h WHERE h.account = :account AND h.ending >= :farFuture", HasAccountSession.class);
             sessionQuery.setParameter("account", userAccount);
+            sessionQuery.setParameter("farFuture", Temporal.FAR_FUTURE);
             List<HasAccountSession> activeSessions = sessionQuery.getResultList();
 
             for (HasAccountSession h : activeSessions) {
@@ -293,9 +300,10 @@ public class UserService {
     public UserAccountSession login(String handle, String password) {
         TypedQuery<UserAccount> query = em.createQuery(
             "SELECT h.account FROM HasAccountHandle h " +
-                "WHERE h.handle.value = :handle AND h.ending IS NULL",
+                "WHERE h.handle.value = :handle AND h.ending >= :farFuture",
             UserAccount.class);
         query.setParameter("handle", handle);
+        query.setParameter("farFuture", Temporal.FAR_FUTURE);
 
         UserAccount account;
         try {
@@ -306,9 +314,10 @@ public class UserService {
 
         TypedQuery<String> pwdQuery = em.createQuery(
             "SELECT h.password.value FROM HasAccountPassword h " +
-                "WHERE h.account = :account AND h.ending IS NULL",
+                "WHERE h.account = :account AND h.ending >= :farFuture",
             String.class);
         pwdQuery.setParameter("account", account);
+        pwdQuery.setParameter("farFuture", Temporal.FAR_FUTURE);
 
         try {
             String currentPassword = pwdQuery.getSingleResult();
@@ -369,9 +378,10 @@ public class UserService {
         // Check for admin role
         Long count = em.createQuery(
             "SELECT COUNT(h) FROM HasAccountRole h " +
-                "WHERE h.account = :account AND h.role.value = 'ADMIN' AND h.ending IS NULL",
+                "WHERE h.account = :account AND h.role.value = 'ADMIN' AND h.ending >= :farFuture",
             Long.class)
             .setParameter("account", account)
+            .setParameter("farFuture", Temporal.FAR_FUTURE)
             .getSingleResult();
 
         if (count == 0) {

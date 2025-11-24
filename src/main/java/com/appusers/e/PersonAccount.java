@@ -26,7 +26,7 @@ public final class PersonAccount extends com.appusers.e.Entity implements Associ
         this.owner = owner;
         this.owns = owns;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

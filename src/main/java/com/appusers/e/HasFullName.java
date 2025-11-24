@@ -26,7 +26,7 @@ public final class HasFullName extends com.appusers.e.Entity implements Associat
         this.name = name;
         this.person = person;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

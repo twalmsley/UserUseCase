@@ -19,7 +19,7 @@ public final class UserAccountSession extends com.appusers.e.Entity implements A
     public UserAccountSession(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

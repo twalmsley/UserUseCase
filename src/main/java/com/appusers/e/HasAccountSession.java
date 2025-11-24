@@ -26,7 +26,7 @@ public final class HasAccountSession extends com.appusers.e.Entity implements As
         this.account = account;
         this.session = session;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

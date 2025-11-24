@@ -19,7 +19,7 @@ public final class RegisteredPerson extends com.appusers.e.Entity implements Per
     public RegisteredPerson(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

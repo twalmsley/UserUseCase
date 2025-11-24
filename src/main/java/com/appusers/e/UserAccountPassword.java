@@ -22,7 +22,7 @@ public final class UserAccountPassword extends com.appusers.e.Entity implements 
         super(uuid);
         this.value = value;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

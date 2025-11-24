@@ -3,21 +3,21 @@
 CREATE TABLE RegisteredPerson (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (uuid)
 );
 -- UserAccount
 CREATE TABLE UserAccount (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (uuid)
 );
 -- PersonAccount
 CREATE TABLE PersonAccount (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     owner_uuid UUID,
     owns_uuid UUID,
     PRIMARY KEY (uuid),
@@ -34,7 +34,7 @@ CREATE TABLE PersonFullName (
 CREATE TABLE HasFullName (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     name_uuid UUID,
     person_uuid UUID,
     PRIMARY KEY (uuid),
@@ -51,7 +51,7 @@ CREATE TABLE UserAccountHandle (
 CREATE TABLE HasAccountHandle (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     handle_uuid UUID,
     account_uuid UUID,
     PRIMARY KEY (uuid),
@@ -62,7 +62,7 @@ CREATE TABLE HasAccountHandle (
 CREATE TABLE UserAccountPassword (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     "value" VARCHAR(255),
     PRIMARY KEY (uuid)
 );
@@ -70,7 +70,7 @@ CREATE TABLE UserAccountPassword (
 CREATE TABLE HasAccountPassword (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     account_uuid UUID,
     password_uuid UUID,
     PRIMARY KEY (uuid),
@@ -81,14 +81,14 @@ CREATE TABLE HasAccountPassword (
 CREATE TABLE UserAccountSession (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (uuid)
 );
 -- HasAccountSession
 CREATE TABLE HasAccountSession (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     account_uuid UUID,
     session_uuid UUID,
     PRIMARY KEY (uuid),
@@ -99,7 +99,7 @@ CREATE TABLE HasAccountSession (
 CREATE TABLE UserAccountRole (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     "value" VARCHAR(255),
     PRIMARY KEY (uuid)
 );
@@ -107,7 +107,7 @@ CREATE TABLE UserAccountRole (
 CREATE TABLE HasAccountRole (
     uuid UUID NOT NULL,
     beginning TIMESTAMP WITH TIME ZONE,
-    ending TIMESTAMP WITH TIME ZONE,
+    ending TIMESTAMP WITH TIME ZONE NOT NULL,
     account_uuid UUID,
     role_uuid UUID,
     PRIMARY KEY (uuid),

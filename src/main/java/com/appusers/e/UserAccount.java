@@ -19,7 +19,7 @@ public final class UserAccount extends com.appusers.e.Entity implements Socially
     public UserAccount(final UUID uuid, final Instant beginning, final Instant ending) {
         super(uuid);
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override

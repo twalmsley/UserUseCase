@@ -27,7 +27,7 @@ public final class HasAccountHandle extends com.appusers.e.Entity implements Ass
         this.handle = handle;
         this.account = account;
         this.beginning = beginning;
-        this.ending = ending;
+        this.ending = (ending == null) ? Temporal.FAR_FUTURE : ending;
     }
 
     @Override
